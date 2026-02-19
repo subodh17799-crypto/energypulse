@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EnergyPulse — Energy Law & Policy Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{--bg-primary:#0B1222;--bg-secondary:#111B2E;--bg-card:#152036;--bg-card-hover:#1A2845;--bg-surface:#0E1729;--text-primary:#E8ECF4;--text-secondary:#8896B0;--text-muted:#5A6A84;--text-accent:#F5F7FA;--amber:#F59E0B;--amber-soft:rgba(245,158,11,.12);--cyan:#22D3EE;--cyan-soft:rgba(34,211,238,.10);--emerald:#34D399;--emerald-soft:rgba(52,211,153,.10);--rose:#F472B6;--rose-soft:rgba(244,114,182,.10);--violet:#A78BFA;--violet-soft:rgba(167,139,250,.10);--orange:#FB923C;--orange-soft:rgba(251,146,60,.10);--border-subtle:rgba(255,255,255,.06);--border-medium:rgba(255,255,255,.10);--border-strong:rgba(255,255,255,.15);--radius-sm:6px;--radius-md:10px;--radius-lg:14px;--radius-xl:20px;--ease-out:cubic-bezier(.16,1,.3,1)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px;scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:'IBM Plex Sans',-apple-system,sans-serif;background:var(--bg-primary);color:var(--text-primary);line-height:1.6;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(245,158,11,.03) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 80%,rgba(34,211,238,.02) 0%,transparent 60%);pointer-events:none;z-index:0}
+#app{position:relative;z-index:1}
+a{color:inherit;text-decoration:none}button{cursor:pointer;font-family:inherit;border:none;background:none;color:inherit}input{font-family:inherit}
+h1,h2,h3{font-family:'DM Serif Display',Georgia,serif;font-weight:400;line-height:1.2}
+.header{position:sticky;top:0;z-index:100;background:rgba(11,18,34,.88);backdrop-filter:blur(20px) saturate(1.2);border-bottom:1px solid var(--border-subtle)}
+.header-inner{max-width:1440px;margin:0 auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--amber),#D97706);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:var(--bg-primary);box-shadow:0 0 24px rgba(245,158,11,.2)}
+.logo-text{font-family:'DM Serif Display',serif;font-size:1.35rem;color:var(--text-accent);letter-spacing:-.02em}
+.logo-text span{color:var(--amber)}
+.header-meta{display:flex;align-items:center;gap:20px}
+.header-date{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--text-muted);letter-spacing:.05em;text-transform:uppercase}
+.live-dot{display:inline-block;width:6px;height:6px;background:var(--emerald);border-radius:50%;margin-right:6px;animation:pulseDot 2s ease-in-out infinite}
+@keyframes pulseDot{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(52,211,153,.4)}50%{opacity:.7;box-shadow:0 0 0 4px rgba(52,211,153,0)}}
+.jurisdiction-toggle{display:inline-flex;background:var(--bg-card);border:1px solid var(--border-medium);border-radius:var(--radius-md);padding:3px;gap:2px}
+.jurisdiction-btn{padding:6px 18px;font-size:.78rem;font-weight:600;border-radius:var(--radius-sm);transition:all .2s var(--ease-out);color:var(--text-muted)}
+.jurisdiction-btn:hover{color:var(--text-secondary)}
+.jurisdiction-btn.active{background:var(--amber);color:var(--bg-primary);box-shadow:0 2px 8px rgba(245,158,11,.25)}
+.nav-bar{background:var(--bg-surface);border-bottom:1px solid var(--border-subtle)}
+.nav-inner{max-width:1440px;margin:0 auto;padding:0 28px;display:flex;align-items:center;gap:4px;height:50px;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-tab{padding:8px 16px;font-size:.8rem;font-weight:500;color:var(--text-muted);border-radius:var(--radius-sm);white-space:nowrap;transition:all .2s var(--ease-out);position:relative}
+.nav-tab:hover{color:var(--text-secondary);background:rgba(255,255,255,.03)}
+.nav-tab.active{color:var(--text-accent);background:rgba(245,158,11,.08)}
+.nav-tab.active::after{content:'';position:absolute;bottom:-1px;left:16px;right:16px;height:2px;background:var(--amber);border-radius:2px 2px 0 0}
+.filters-bar{max-width:1440px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.filter-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;font-size:.75rem;font-weight:500;border-radius:100px;border:1px solid var(--border-medium);background:transparent;color:var(--text-secondary);transition:all .2s var(--ease-out);white-space:nowrap}
+.filter-chip:hover{border-color:var(--border-strong);background:rgba(255,255,255,.03)}
+.filter-chip.active{border-color:var(--amber);background:var(--amber-soft);color:var(--amber)}
+.filter-chip .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.search-box{position:relative;flex-shrink:0}
+.search-box input{width:260px;padding:8px 14px 8px 36px;font-size:.8rem;background:var(--bg-card);border:1px solid var(--border-medium);border-radius:var(--radius-md);color:var(--text-primary);outline:none;transition:all .2s var(--ease-out)}
+.search-box input::placeholder{color:var(--text-muted)}
+.search-box input:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.85rem;line-height:1}
+.stats-banner{max-width:1440px;margin:0 auto;padding:0 28px 14px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px 20px;display:flex;flex-direction:column;gap:3px;transition:all .25s var(--ease-out)}
+.stat-card:hover{border-color:var(--border-medium);transform:translateY(-1px)}
+.stat-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted)}
+.stat-value{font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--text-accent);line-height:1}
+.stat-change{font-size:.7rem;font-family:'JetBrains Mono',monospace;color:var(--emerald)}
+.main{max-width:1440px;margin:0 auto;padding:14px 28px 64px}
+.section-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border-subtle)}
+.section-title{font-size:1.3rem;color:var(--text-accent);display:flex;align-items:center;gap:10px}
+.section-count{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-muted);background:var(--bg-card);padding:3px 10px;border-radius:100px;border:1px solid var(--border-subtle)}
+.section-subtitle{font-size:.8rem;color:var(--text-muted)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-bottom:40px}
+.card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:22px;display:flex;flex-direction:column;gap:14px;transition:all .3s var(--ease-out);position:relative;overflow:hidden;cursor:pointer;animation:cardIn .4s var(--ease-out) both}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--card-accent,var(--amber));opacity:0;transition:opacity .3s var(--ease-out)}
+.card:hover{border-color:var(--border-medium);background:var(--bg-card-hover);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.card:hover::before{opacity:1}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.card-badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;font-size:.64rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;border-radius:100px;white-space:nowrap}
+.badge-energy{background:var(--amber-soft);color:var(--amber)}
+.badge-climate{background:var(--emerald-soft);color:var(--emerald)}
+.badge-regulatory{background:var(--cyan-soft);color:var(--cyan)}
+.badge-news{background:var(--violet-soft);color:var(--violet)}
+.badge-thinktank{background:var(--rose-soft);color:var(--rose)}
+.badge-tariff{background:var(--orange-soft);color:var(--orange)}
+.card-date{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--text-muted);white-space:nowrap;flex-shrink:0;padding-top:2px}
+.card-title{font-family:'DM Serif Display',serif;font-size:1.05rem;line-height:1.35;color:var(--text-accent)}
+.card-excerpt{font-size:.82rem;line-height:1.55;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border-subtle);margin-top:auto}
+.card-source{font-size:.72rem;font-weight:600;color:var(--text-muted);display:flex;align-items:center;gap:6px}
+.source-dot{width:5px;height:5px;border-radius:50%}
+.card-link{font-size:.72rem;font-weight:600;color:var(--amber);display:flex;align-items:center;gap:4px;transition:gap .2s var(--ease-out)}
+.card:hover .card-link{gap:8px}
+.card-link svg{width:12px;height:12px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;animation:fadeIn .2s var(--ease-out)}
+.modal{background:var(--bg-secondary);border:1px solid var(--border-medium);border-radius:var(--radius-xl);width:100%;max-width:680px;max-height:80vh;overflow-y:auto;padding:28px;animation:slideUp .3s var(--ease-out)}
+.modal-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.modal-close{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);color:var(--text-muted);font-size:1.2rem;transition:all .2s;flex-shrink:0}
+.modal-close:hover{background:rgba(255,255,255,.05);color:var(--text-primary)}
+.modal-body h2{font-size:1.45rem;color:var(--text-accent);margin-bottom:14px}
+.modal-body p{font-size:.88rem;color:var(--text-secondary);line-height:1.7;margin-bottom:14px}
+.modal-meta{display:flex;flex-wrap:wrap;gap:16px;padding:14px 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);margin-bottom:20px}
+.modal-meta-item{display:flex;flex-direction:column;gap:2px}
+.modal-meta-label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted)}
+.modal-meta-value{font-size:.82rem;color:var(--text-primary);font-weight:500}
+.view-source-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:var(--amber);color:var(--bg-primary);font-weight:600;font-size:.82rem;border-radius:var(--radius-md);margin-top:8px;transition:all .2s var(--ease-out)}
+.view-source-btn:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 16px rgba(245,158,11,.3)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.empty-state{text-align:center;padding:64px 24px;color:var(--text-muted)}.empty-icon{font-size:3rem;margin-bottom:14px;opacity:.3}.empty-state p{font-size:.9rem;max-width:400px;margin:0 auto}
+.loading{text-align:center;padding:48px;color:var(--text-muted);font-size:.9rem}
+.loading .spinner{display:inline-block;width:24px;height:24px;border:2px solid var(--border-medium);border-top-color:var(--amber);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-more-btn{display:block;margin:0 auto 40px;padding:10px 32px;background:var(--bg-card);border:1px solid var(--border-medium);border-radius:var(--radius-md);color:var(--text-secondary);font-size:.82rem;font-weight:500;transition:all .2s var(--ease-out)}
+.load-more-btn:hover{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+.footer{max-width:1440px;margin:0 auto;padding:24px 28px;border-top:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;color:var(--text-muted);font-size:.73rem;flex-wrap:wrap;gap:10px}
+.refresh-btn{padding:4px 12px;font-size:.7rem;font-weight:600;color:var(--amber);border:1px solid rgba(245,158,11,.3);border-radius:var(--radius-sm);transition:all .2s}
+.refresh-btn:hover{background:var(--amber-soft)}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-medium);border-radius:10px}
+@media(max-width:768px){html{font-size:14px}.header-inner,.nav-inner,.filters-bar,.stats-banner,.main{padding-left:14px!important;padding-right:14px!important}.cards-grid{grid-template-columns:1fr}.search-box input{width:100%}.filters-bar{flex-direction:column;align-items:stretch}.header-meta{gap:12px}.stats-grid{grid-template-columns:repeat(2,1fr)}.footer{flex-direction:column;text-align:center}}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading"><div class="spinner"></div><br>Loading EnergyPulse...</div></div>
+<script>
+(function(){
+// ---- API Layer ----
+var API_BASE = window.location.origin + '/api';
+
+async function api(endpoint, params) {
+  var qs = params ? '?' + new URLSearchParams(params).toString() : '';
+  var resp = await fetch(API_BASE + endpoint + qs);
+  if (!resp.ok) throw new Error('API error: ' + resp.status);
+  return resp.json();
+}
+
+// ---- State ----
+var S = { jurisdiction:'india', category:'all', sourceType:'all', source:'', activeTab:'all', search:'', modal:null, articles:[], stats:{}, total:0, loading:false, offset:0, limit:50 };
+
+var INDIA_TABS=[
+  {id:'all',label:'All Updates'},
+  {id:'cerc',label:'CERC',source:'CERC'},
+  {id:'mop',label:'MoP',source:'Ministry of Power'},
+  {id:'mnre',label:'MNRE',source:'MNRE'},
+  {id:'moefcc',label:'MoEFCC',source:'MoEFCC'},
+  {id:'news',label:'News',st:'news'},
+  {id:'thinktank',label:'Think Tanks',st:'thinktank'},
+  {id:'serc',label:'SERC Tariffs',st:'tariff'}
+];
+var WORLD_TABS=[
+  {id:'all',label:'All Updates'},
+  {id:'news',label:'News & Media',st:'news'},
+  {id:'thinktank',label:'Think Tanks & Research',st:'thinktank'}
+];
+
+// ---- Helpers ----
+function daysAgo(ds){var d=new Date(ds),n=new Date(),diff=Math.floor((n-d)/864e5);return diff<=0?'Today':diff===1?'Yesterday':diff+'d ago'}
+function formatDate(ds){var d=new Date(ds),m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return d.getDate()+' '+m[d.getMonth()]+' '+d.getFullYear()}
+function srcColor(t){return{regulatory:'#22D3EE',news:'#A78BFA',thinktank:'#F472B6',tariff:'#FB923C'}[t]||'#8896B0'}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+// ---- Data Fetching ----
+var searchTimeout = null;
+async function loadData(append){
+  if(S.loading)return;
+  S.loading=true;
+  if(!append){S.offset=0;S.articles=[];render();}
+  try{
+    var params={limit:S.limit,offset:S.offset};
+    if(S.jurisdiction!=='all')params.jurisdiction=S.jurisdiction;
+    if(S.category!=='all')params.category=S.category;
+    
+    var tabs=S.jurisdiction==='world'?WORLD_TABS:INDIA_TABS;
+    var tab=null;
+    for(var i=0;i<tabs.length;i++){if(tabs[i].id===S.activeTab){tab=tabs[i];break;}}
+    if(tab&&tab.source)params.source=tab.source;
+    else if(tab&&tab.st)params.sourceType=tab.st;
+    
+    if(S.search)params.search=S.search;
+    
+    var result=await api('/articles',params);
+    if(append)S.articles=S.articles.concat(result.articles);
+    else S.articles=result.articles;
+    S.total=result.total;
+    
+    var statsParams={};
+    if(S.jurisdiction!=='all')statsParams.jurisdiction=S.jurisdiction;
+    S.stats=await api('/stats',statsParams);
+  }catch(err){
+    console.error('Load error:',err);
+  }
+  S.loading=false;
+  render();
+}
+
+// ---- Render ----
+function render(){
+  var items=S.articles;
+  var tabs=S.jurisdiction==='world'?WORLD_TABS:INDIA_TABS;
+  var st=S.stats;
+
+  var tabsHtml='';
+  if(S.jurisdiction!=='all'){
+    for(var i=0;i<tabs.length;i++){
+      tabsHtml+='<button class="nav-tab'+(S.activeTab===tabs[i].id?' active':'')+'" data-tab="'+tabs[i].id+'">'+tabs[i].label+'</button>';
+    }
+  }
+
+  var cardsHtml='';
+  if(S.loading&&items.length===0){
+    cardsHtml='<div class="loading"><div class="spinner"></div><br>Fetching latest updates...</div>';
+  }else if(items.length===0){
+    cardsHtml='<div class="empty-state"><div class="empty-icon">\uD83D\uDCED</div><p>No updates match your current filters. Try adjusting your search or category.</p></div>';
+  }else{
+    cardsHtml='<div class="cards-grid">';
+    for(var i=0;i<items.length;i++){
+      var item=items[i];
+      var ac=item.category==='energy'?'var(--amber)':'var(--emerald)';
+      cardsHtml+='<article class="card" style="--card-accent:'+ac+';animation-delay:'+(Math.min(i,9)*0.04)+'s" data-id="'+esc(item.id)+'">'
+        +'<div class="card-top"><div class="card-badges">'
+        +'<span class="badge badge-'+item.category+'">'+(item.category==='energy'?'\u26A1 Energy':'\uD83C\uDF3F Climate')+'</span>'
+        +'<span class="badge badge-'+item.source_type+'">'+esc(item.type||'Article')+'</span>'
+        +'</div><span class="card-date">'+daysAgo(item.date)+'</span></div>'
+        +'<h3 class="card-title">'+esc(item.title)+'</h3>'
+        +'<p class="card-excerpt">'+esc(item.excerpt||'')+'</p>'
+        +'<div class="card-footer">'
+        +'<span class="card-source"><span class="source-dot" style="background:'+srcColor(item.source_type)+'"></span>'+esc(item.source)+'</span>'
+        +'<span class="card-link">Read more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>'
+        +'</div></article>';
+    }
+    cardsHtml+='</div>';
+    if(items.length<S.total){
+      cardsHtml+='<button class="load-more-btn" id="loadMore">Load more ('+items.length+' of '+S.total+')</button>';
+    }
+  }
+
+  var modalHtml='';
+  if(S.modal){
+    var m=S.modal;
+    var sourceUrl=m.url&&m.url!=='#'?m.url:'';
+    modalHtml='<div class="modal-overlay" id="modalOverlay"><div class="modal" onclick="event.stopPropagation()">'
+      +'<div class="modal-header"><div class="card-badges" style="gap:8px">'
+      +'<span class="badge badge-'+m.category+'">'+(m.category==='energy'?'\u26A1 Energy':'\uD83C\uDF3F Climate')+'</span>'
+      +'<span class="badge badge-'+m.source_type+'">'+esc(m.type||'Article')+'</span>'
+      +'</div><button class="modal-close" id="modalClose">\u2715</button></div>'
+      +'<div class="modal-body">'
+      +'<h2>'+esc(m.title)+'</h2>'
+      +'<div class="modal-meta">'
+      +'<div class="modal-meta-item"><span class="modal-meta-label">Source</span><span class="modal-meta-value">'+esc(m.source)+'</span></div>'
+      +'<div class="modal-meta-item"><span class="modal-meta-label">Date</span><span class="modal-meta-value">'+formatDate(m.date)+'</span></div>'
+      +'<div class="modal-meta-item"><span class="modal-meta-label">Type</span><span class="modal-meta-value">'+esc(m.type||'Article')+'</span></div>'
+      +'<div class="modal-meta-item"><span class="modal-meta-label">Jurisdiction</span><span class="modal-meta-value">'+(m.jurisdiction==='india'?'\uD83C\uDDEE\uD83C\uDDF3 India':'\uD83C\uDF0D World')+'</span></div>'
+      +'</div>'
+      +'<p>'+(m.body?esc(m.body):esc(m.excerpt||''))+'</p>'
+      +(sourceUrl?'<a href="'+esc(sourceUrl)+'" target="_blank" rel="noopener" class="view-source-btn">\uD83D\uDD17 View Original Source <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="14" height="14"><path d="M7 17L17 7M7 7h10v10"/></svg></a>':'')
+      +'</div></div></div>';
+  }
+
+  var now=new Date();
+  var dateStr=now.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+  var jLabel=S.jurisdiction==='india'?'\uD83C\uDDEE\uD83C\uDDF3 India':S.jurisdiction==='world'?'\uD83C\uDF0D World':'\uD83C\uDF10 Global';
+  var catLabel=S.category==='energy'?'Energy & Electricity':S.category==='climate'?'Climate & Environment':'All topics';
+  var activeTabObj=null;
+  for(var i=0;i<tabs.length;i++){if(tabs[i].id===S.activeTab){activeTabObj=tabs[i];break;}}
+
+  document.getElementById('app').innerHTML=
+    '<header class="header"><div class="header-inner">'
+    +'<div class="logo"><div class="logo-icon">\u26A1</div><div class="logo-text">Energy<span>Pulse</span></div></div>'
+    +'<div class="header-meta">'
+    +'<div class="jurisdiction-toggle">'
+    +'<button class="jurisdiction-btn'+(S.jurisdiction==='india'?' active':'')+'" data-j="india">\uD83C\uDDEE\uD83C\uDDF3 India</button>'
+    +'<button class="jurisdiction-btn'+(S.jurisdiction==='world'?' active':'')+'" data-j="world">\uD83C\uDF0D World</button>'
+    +'<button class="jurisdiction-btn'+(S.jurisdiction==='all'?' active':'')+'" data-j="all">All</button>'
+    +'</div>'
+    +'<div class="header-date"><span class="live-dot"></span>'+dateStr+'</div>'
+    +'</div></div></header>'
+    +'<nav class="nav-bar"><div class="nav-inner">'+tabsHtml+'</div></nav>'
+    +'<div class="filters-bar">'
+    +'<div class="filter-group">'
+    +'<button class="filter-chip'+(S.category==='all'?' active':'')+'" data-cat="all">All Topics</button>'
+    +'<button class="filter-chip'+(S.category==='energy'?' active':'')+'" data-cat="energy"><span class="dot" style="background:var(--amber)"></span>Energy & Electricity</button>'
+    +'<button class="filter-chip'+(S.category==='climate'?' active':'')+'" data-cat="climate"><span class="dot" style="background:var(--emerald)"></span>Climate & Environment</button>'
+    +'</div>'
+    +'<div class="search-box"><span class="search-icon">\uD83D\uDD0D</span><input type="text" id="searchInput" placeholder="Search updates\u2026" value="'+esc(S.search)+'"/></div>'
+    +'</div>'
+    +'<div class="stats-banner"><div class="stats-grid">'
+    +'<div class="stat-card"><span class="stat-label">Total Updates</span><span class="stat-value">'+(st.total||0)+'</span><span class="stat-change">+'+(st.recentWeek||0)+' this week</span></div>'
+    +'<div class="stat-card"><span class="stat-label">Energy</span><span class="stat-value">'+(st.energy||0)+'</span></div>'
+    +'<div class="stat-card"><span class="stat-label">Climate</span><span class="stat-value">'+(st.climate||0)+'</span></div>'
+    +'<div class="stat-card"><span class="stat-label">Regulatory</span><span class="stat-value">'+(st.regulatory||0)+'</span></div>'
+    +'<div class="stat-card"><span class="stat-label">News</span><span class="stat-value">'+(st.news||0)+'</span></div>'
+    +'</div></div>'
+    +'<main class="main">'
+    +'<div class="section-header"><div>'
+    +'<h2 class="section-title">'+jLabel+' Updates <span class="section-count">'+S.total+' items</span></h2>'
+    +'<span class="section-subtitle">'+catLabel+(S.activeTab!=='all'&&activeTabObj?' \u00B7 '+activeTabObj.label:'')+'</span>'
+    +'</div></div>'
+    +cardsHtml
+    +'</main>'
+    +'<footer class="footer">'
+    +'<span>EnergyPulse \u00A9 2026 \u2014 Auto-updating Energy Law & Policy Intelligence</span>'
+    +'<button class="refresh-btn" id="refreshBtn">\u21BB Refresh Now</button>'
+    +'</footer>'
+    +modalHtml;
+
+  bindEvents();
+}
+
+// ---- Event Binding (delegated) ----
+function bindEvents(){
+  // Jurisdiction
+  document.querySelectorAll('[data-j]').forEach(function(btn){
+    btn.onclick=function(){S.jurisdiction=this.dataset.j;S.activeTab='all';loadData()};
+  });
+  // Tabs
+  document.querySelectorAll('[data-tab]').forEach(function(btn){
+    btn.onclick=function(){S.activeTab=this.dataset.tab;loadData()};
+  });
+  // Category
+  document.querySelectorAll('[data-cat]').forEach(function(btn){
+    btn.onclick=function(){S.category=this.dataset.cat;loadData()};
+  });
+  // Search
+  var si=document.getElementById('searchInput');
+  if(si){
+    si.oninput=function(){
+      clearTimeout(searchTimeout);
+      var v=this.value;
+      searchTimeout=setTimeout(function(){S.search=v;loadData()},400);
+    };
+    si.focus();
+    si.setSelectionRange(si.value.length,si.value.length);
+  }
+  // Cards
+  document.querySelectorAll('.card[data-id]').forEach(function(card){
+    card.onclick=function(){
+      var id=this.dataset.id;
+      for(var i=0;i<S.articles.length;i++){if(S.articles[i].id===id){S.modal=S.articles[i];break;}}
+      render();
+    };
+  });
+  // Modal close
+  var ov=document.getElementById('modalOverlay');
+  if(ov)ov.onclick=function(e){if(e.target===this){S.modal=null;render();}};
+  var mc=document.getElementById('modalClose');
+  if(mc)mc.onclick=function(){S.modal=null;render();};
+  // Load more
+  var lm=document.getElementById('loadMore');
+  if(lm)lm.onclick=function(){S.offset+=S.limit;loadData(true);};
+  // Refresh
+  var rb=document.getElementById('refreshBtn');
+  if(rb)rb.onclick=async function(){
+    this.textContent='\u21BB Refreshing...';
+    try{await fetch(API_BASE+'/fetch',{method:'POST'});await loadData();}catch(e){console.error(e)}
+  };
+}
+
+// Escape key
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.modal){S.modal=null;render();}});
+
+// ---- Init ----
+loadData();
+})();
+</script>
+</body>
+</html>
